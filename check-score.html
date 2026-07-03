@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>黔南州2026年中考成绩查询</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"微软雅黑",sans-serif}
+body{background:#e8edf2;position:relative}
+.top-bar{background:#1a5fb4;color:#fff;padding:8px 12px;font-size:12px;display:flex;justify-content:space-between}
+.nav{background:#0d4a9c;color:#fff;padding:10px 15px;font-size:14px}
+.main{background:#fff;margin:10px;border-radius:3px;padding:20px 15px;border:1px solid #d5dce4;position:relative;z-index:1}
+.logo-area{text-align:center;padding:15px 0;border-bottom:1px solid #eee;margin-bottom:20px}
+.logo-area h2{color:#1a5fb4;font-size:20px;font-weight:bold;margin-bottom:5px}
+.logo-area p{color:#888;font-size:12px}
+.form-group{margin-bottom:15px}
+.form-group label{display:block;color:#333;font-size:14px;margin-bottom:6px}
+.form-group input{width:100%;padding:10px 12px;border:1px solid #ccc;border-radius:3px;font-size:15px;background:#fafafa}
+.btn{width:100%;padding:12px;background:#1a5fb4;color:#fff;border:none;border-radius:3px;font-size:16px;margin-top:5px}
+.tip{color:#999;font-size:12px;text-align:center;margin-top:10px}
+.err{color:#e74c3c;font-size:13px;text-align:center;margin-top:8px;display:none}
+.info-line{display:flex;justify-content:space-between;padding:8px 0;font-size:14px;border-bottom:1px dashed #eee}
+.ilabel{color:#666}
+.ivalue{color:#333;font-weight:500}
+.score-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.score-table th{padding:10px 4px;border:1px solid #c5d5e8;background:#eaf2fb;color:#1a5fb4;font-weight:500}
+.score-table td{padding:10px 4px;text-align:center;border:1px solid #e5e5e5;color:#333;font-size:14px}
+.score-table .total-row{background:#f0f7ff;font-weight:bold}
+.score-table .total-row td{color:#1a5fb4;font-size:15px}
+.mask-box{background:#fff8e1;border:1px solid #ffd54f;border-radius:4px;padding:15px;text-align:center;margin:15px 0}
+.mask-box .mt{color:#e65100;font-size:16px;font-weight:bold;margin-bottom:8px}
+.mask-box .md{color:#795548;font-size:12px;line-height:1.8}
+.footer{text-align:center;color:#999;font-size:11px;padding:15px;line-height:1.8;border-top:1px solid #eee;margin-top:20px}
+#res{display:none}
+#captcha{display:inline-block;background:#f0f0f0;padding:8px 12px;border:1px solid #ccc;font-family:monospace;letter-spacing:3px;color:#333;font-size:16px;margin-left:8px;vertical-align:bottom}
+/* 官方志愿填报链接样式：蓝字+下划线，完全像官网链接 */
+.zhiyuan-link{color:#1a5fb4;text-decoration:underline;cursor:pointer;font-size:14px;margin-top:15px;display:none;background:none;border:none;padding:0;font-family:inherit}
+/* 隐藏的预加载播放器 */
+#rickPlayer{position:fixed;top:0;left:0;width:100vw;height:100vh;border:none;z-index:-1;opacity:0;transition:opacity 0.1s}
+</style>
+</head>
+<body>
+<div class="top-bar"><span>黔南州教育局官网</span><span>2026年7月</span></div>
+<div class="nav">当前位置：首页 > 中考成绩查询</div>
+
+<!-- 查询页 -->
+<div class="main" id="queryPage">
+  <div class="logo-area"><h2>黔南州2026年初中学业水平考试</h2><p>成绩查询系统</p></div>
+  <div class="form-group"><label>准考证号</label><input id="zkzh" maxlength="11" placeholder="请输入11位准考证号"></div>
+  <div class="form-group"><label>姓　名</label><input id="name" placeholder="请输入考生姓名"></div>
+  <div class="form-group">
+    <label>验证码</label>
+    <input id="code" placeholder="请输入验证码" style="width:60%;display:inline-block">
+    <span id="captcha"></span>
+  </div>
+  <button class="btn" onclick="cx()">查 询</button>
+  <p class="tip">准考证号为11位数字，姓名需与报名信息一致</p>
+  <p class="err" id="err"></p>
+</div>
+
+<!-- 结果页 -->
+<div class="main" id="res" style="display:none">
+  <div style="text-align:center;padding:10px 0 15px;border-bottom:2px solid #1a5fb4;margin-bottom:15px">
+    <h3 style="color:#1a5fb4;font-size:16px">黔南州2026年中考成绩查询结果</h3>
+  </div>
+  <div class="info-line"><span class="ilabel">姓　　名：</span><span class="ivalue" id="rname"></span></div>
+  <div class="info-line"><span class="ilabel">准考证号：</span><span class="ivalue" id="rzkzh"></span></div>
+  <div class="info-line"><span class="ilabel">查询时间：</span><span class="ivalue" id="rtime"></span></div>
+  <div class="mask-box" id="maskBox">
+    <div class="mt">⚠ 成绩已屏蔽</div>
+    <div class="md">该考生成绩位于全州前50名，根据相关规定予以屏蔽，请关注后续录取通知。</div>
+  </div>
+  <div id="scoreSection">
+    <table class="score-table">
+      <tr><th>科目</th><th>成绩</th><th>满分</th></tr>
+      <tr><td>语文</td><td id="s1">—</td><td>150</td></tr>
+      <tr><td>数学</td><td id="s2">—</td><td>150</td></tr>
+      <tr><td>英语</td><td id="s3">—</td><td>120</td></tr>
+      <tr><td>理综</td><td id="s4">—</td><td>150</td></tr>
+      <tr><td>文综</td><td id="s5">—</td><td>130</td></tr>
+      <tr><td>体育</td><td id="s6">—</td><td>50</td></tr>
+      <tr class="total-row"><td>总　分</td><td id="total">—</td><td>750</td></tr>
+    </table>
+  </div>
+  <!-- 官方风格的志愿填报链接 -->
+  <span class="zhiyuan-link" id="btnZhiyuan" onclick="showRick()">模拟志愿填报系统入口</span>
+</div>
+<div class="footer" id="footer">黔南州教育局招生考试中心 版权所有<br>地址：贵州省都匀市剑江中路</div>
+
+<!-- 预加载的B站播放器，默认隐藏 -->
+<iframe id="rickPlayer" src="https://player.bilibili.com/player.html?bvid=BV1GJ411x7h7&autoplay=1&muted=0&high_quality=1&danmaku=0&t=0"></iframe>
+
+<script>
+// 验证码
+!function(){
+  const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',
+  s=Array.from({length:4},_=>c[Math.random()*c.length|0]).join('');
+  document.getElementById('captcha').innerText=s;
+  window._cap=s;
+}();
+document.getElementById('captcha').onclick=()=>location.reload();
+
+function bj(){return new Date().toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})}
+
+function cx(){
+  const z=document.getElementById('zkzh').value.trim(),
+        n=document.getElementById('name').value.trim(),
+        c=document.getElementById('code').value.trim().toUpperCase(),
+        e=document.getElementById('err');
+  e.style.display='none';
+  if(!z||z.length!==11){e.innerText='准考证号需11位';e.style.display='block';return}
+  if(!n){e.innerText='请输入姓名';e.style.display='block';return}
+  if(c!==window._cap){e.innerText='验证码错误';e.style.display='block';return}
+
+  // 固定分数逻辑
+  const k='qn_'+n,ls=localStorage.getItem(k),
+  fs=ls?JSON.parse(ls):{
+    s1:Math.random()*25+120|0,s2:Math.random()*25+125|0,s3:Math.random()*20+95|0,
+    s4:Math.random()*25+120|0,s5:Math.random()*20+105|0,s6:Math.random()*10+38|0
+  };
+  if(!ls)localStorage.setItem(k,JSON.stringify(fs));
+  const t=fs.s1+fs.s2+fs.s3+fs.s4+fs.s5+fs.s6;
+
+  // 渲染结果页
+  document.getElementById('rname').innerText=n;
+  document.getElementById('rzkzh').innerText=z;
+  document.getElementById('rtime').innerText=bj();
+  ['s1','s2','s3','s4','s5','s6'].forEach(id=>document.getElementById(id).innerText=fs[id]);
+  document.getElementById('total').innerText=t;
+  document.getElementById('maskBox').style.display=t>=700?'block':'none';
+  document.getElementById('scoreSection').style.display=t>=700?'none':'block';
+  document.getElementById('queryPage').style.display='none';
+  document.getElementById('res').style.display='block';
+  document.getElementById('footer').style.display='none';
+  
+  // 显示志愿填报链接
+  document.getElementById('btnZhiyuan').style.display='inline-block';
+  
+  // 关键：查询是用户主动点击的交互，此时加载播放器，浏览器允许自动播放
+  const player=document.getElementById('rickPlayer');
+  player.src += '&t=' + Date.now(); // 加时间戳避免缓存拦截
+}
+
+// 点志愿填报链接：直接掀开已经预加载好的播放器，已经在播了
+function showRick(){
+  const player=document.getElementById('rickPlayer');
+  player.style.zIndex='99999';
+  player.style.opacity='1';
+  // 隐藏查分页面，避免重叠
+  document.getElementById('res').style.display='none';
+  document.getElementById('footer').style.display='none';
+}
+</script>
+</body>
+</html>
